@@ -1,12 +1,433 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Odds and Events</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="index.css" />
-    <script src="index.js" defer></script>
-  </head>
-  <body>
-    <div id="app"></div>
-  </body>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .description {
+            color: #7f8c8d;
+            max-width: 600px;
+            margin: 0 auto 20px;
+        }
+        
+        .app-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+        
+        @media (max-width: 900px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .panel {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .panel h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ecf0f1;
+        }
+        
+        .input-section {
+            margin-bottom: 20px;
+        }
+        
+        .input-group {
+            display: flex;
+            margin-bottom: 10px;
+        }
+        
+        input[type="text"] {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px 0 0 5px;
+            font-size: 16px;
+        }
+        
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+        }
+        
+        .input-group button {
+            border-radius: 0 5px 5px 0;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .action-buttons button {
+            flex: 1;
+            border-radius: 5px;
+        }
+        
+        .sort-one {
+            background-color: #2ecc71;
+        }
+        
+        .sort-one:hover {
+            background-color: #27ae60;
+        }
+        
+        .sort-all {
+            background-color: #e74c3c;
+        }
+        
+        .sort-all:hover {
+            background-color: #c0392b;
+        }
+        
+        .random-btn {
+            background-color: #9b59b6;
+        }
+        
+        .random-btn:hover {
+            background-color: #8e44ad;
+        }
+        
+        .numbers-container {
+            flex: 1;
+            min-height: 300px;
+            border: 1px solid #ecf0f1;
+            border-radius: 5px;
+            padding: 15px;
+            overflow-y: auto;
+            background-color: #f9f9f9;
+        }
+        
+        .number-badge {
+            display: inline-block;
+            background-color: #3498db;
+            color: white;
+            padding: 5px 10px;
+            margin: 5px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        
+        .odd-badge {
+            background-color: #e74c3c;
+        }
+        
+        .even-badge {
+            background-color: #2ecc71;
+        }
+        
+        .empty-message {
+            color: #95a5a6;
+            text-align: center;
+            margin-top: 50px;
+            font-style: italic;
+        }
+        
+        .sort-options {
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: white;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Odds and Events</h1>
+            <p class="description">Add numbers to the bank, then sort them into odd or even categories.</p>
+        </header>
+        
+        <div class="app-container">
+            <div class="panel">
+                <h2>Number Input</h2>
+                <div class="input-section">
+                    <div class="input-group">
+                        <input type="text" id="numberInput" placeholder="Enter a number or comma-separated numbers">
+                        <button id="addNumberBtn">Add Number</button>
+                    </div>
+                    <button id="randomBtn" class="random-btn">Add Random Number</button>
+                </div>
+                
+                <div class="action-buttons">
+                    <button id="sortOneBtn" class="sort-one">Sort 1 Number</button>
+                    <button id="sortAllBtn" class="sort-all">Sort All Numbers</button>
+                </div>
+                
+                <div class="sort-options">
+                    <label for="sortOrder">Sort Order:</label>
+                    <select id="sortOrder">
+                        <option value="asc">Ascending</option>
+                        <option value="desc">Descending</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="panel">
+                <h2>Number Bank</h2>
+                <div id="numberBank" class="numbers-container">
+                    <p class="empty-message">No numbers in the bank yet. Add some numbers to get started!</p>
+                </div>
+            </div>
+            
+            <div class="panel">
+                <h2>Sorted Numbers</h2>
+                <div class="numbers-container">
+                    <h3>Odd Numbers</h3>
+                    <div id="oddNumbers" class="numbers-container">
+                        <p class="empty-message">No odd numbers yet</p>
+                    </div>
+                    
+                    <h3 style="margin-top: 20px;">Even Numbers</h3>
+                    <div id="evenNumbers" class="numbers-container">
+                        <p class="empty-message">No even numbers yet</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+     
+    </div>
+
+    <script>
+        // State variables
+        let numberBank = [];
+        let oddNumbers = [];
+        let evenNumbers = [];
+        let sortOrder = 'asc';
+
+        // DOM Elements
+        const numberInput = document.getElementById('numberInput');
+        const addNumberBtn = document.getElementById('addNumberBtn');
+        const randomBtn = document.getElementById('randomBtn');
+        const sortOneBtn = document.getElementById('sortOneBtn');
+        const sortAllBtn = document.getElementById('sortAllBtn');
+        const sortOrderSelect = document.getElementById('sortOrder');
+        const numberBankElement = document.getElementById('numberBank');
+        const oddNumbersElement = document.getElementById('oddNumbers');
+        const evenNumbersElement = document.getElementById('evenNumbers');
+
+        // Initialize the application
+        function init() {
+            // Add event listeners
+            addNumberBtn.addEventListener('click', handleAddNumber);
+            randomBtn.addEventListener('click', handleAddRandomNumber);
+            sortOneBtn.addEventListener('click', handleSortOne);
+            sortAllBtn.addEventListener('click', handleSortAll);
+            sortOrderSelect.addEventListener('change', handleSortOrderChange);
+            
+            // Allow Enter key to add numbers
+            numberInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    handleAddNumber();
+                }
+            });
+            
+            // Render initial state
+            render();
+        }
+
+        // Event handlers
+        function handleAddNumber() {
+            const inputValue = numberInput.value.trim();
+            
+            if (!inputValue) {
+                alert('Please enter a number');
+                return;
+            }
+            
+            // Check if input contains commas (multiple numbers)
+            if (inputValue.includes(',')) {
+                const numbers = inputValue.split(',').map(num => num.trim()).filter(num => num !== '');
+                
+                numbers.forEach(num => {
+                    const parsedNumber = parseFloat(num);
+                    if (!isNaN(parsedNumber)) {
+                        numberBank.push(parsedNumber);
+                    }
+                });
+            } else {
+                const parsedNumber = parseFloat(inputValue);
+                if (isNaN(parsedNumber)) {
+                    alert('Please enter a valid number');
+                    return;
+                }
+                numberBank.push(parsedNumber);
+            }
+            
+            // Clear input
+            numberInput.value = '';
+            
+            // Re-render the application
+            render();
+        }
+
+        function handleAddRandomNumber() {
+            // Generate a random number between 1 and 1000
+            const randomNumber = Math.floor(Math.random() * 1000) + 1;
+            numberBank.push(randomNumber);
+            render();
+        }
+
+        function handleSortOne() {
+            if (numberBank.length === 0) {
+                alert('No numbers in the bank to sort');
+                return;
+            }
+            
+            const number = numberBank.shift(); // Remove first number from bank
+            
+            // Add to appropriate category
+            if (number % 2 === 0) {
+                evenNumbers.push(number);
+            } else {
+                oddNumbers.push(number);
+            }
+            
+            render();
+        }
+
+        function handleSortAll() {
+            if (numberBank.length === 0) {
+                alert('No numbers in the bank to sort');
+                return;
+            }
+            
+            // Move all numbers to appropriate categories
+            while (numberBank.length > 0) {
+                const number = numberBank.shift();
+                if (number % 2 === 0) {
+                    evenNumbers.push(number);
+                } else {
+                    oddNumbers.push(number);
+                }
+            }
+            
+            render();
+        }
+
+        function handleSortOrderChange() {
+            sortOrder = sortOrderSelect.value;
+            render();
+        }
+
+        // Sort numbers based on current sort order
+        function sortNumbers(numbers) {
+            return [...numbers].sort((a, b) => {
+                return sortOrder === 'asc' ? a - b : b - a;
+            });
+        }
+
+        // Render the application based on current state
+        function render() {
+            // Render number bank
+            if (numberBank.length === 0) {
+                numberBankElement.innerHTML = '<p class="empty-message">No numbers in the bank yet. Add some numbers to get started!</p>';
+            } else {
+                numberBankElement.innerHTML = '';
+                numberBank.forEach(number => {
+                    const numberElement = document.createElement('span');
+                    numberElement.className = 'number-badge';
+                    numberElement.textContent = number;
+                    numberBankElement.appendChild(numberElement);
+                });
+            }
+            
+            // Render odd numbers
+            if (oddNumbers.length === 0) {
+                oddNumbersElement.innerHTML = '<p class="empty-message">No odd numbers yet</p>';
+            } else {
+                oddNumbersElement.innerHTML = '';
+                const sortedOddNumbers = sortNumbers(oddNumbers);
+                sortedOddNumbers.forEach(number => {
+                    const numberElement = document.createElement('span');
+                    numberElement.className = 'number-badge odd-badge';
+                    numberElement.textContent = number;
+                    oddNumbersElement.appendChild(numberElement);
+                });
+            }
+            
+            // Render even numbers
+            if (evenNumbers.length === 0) {
+                evenNumbersElement.innerHTML = '<p class="empty-message">No even numbers yet</p>';
+            } else {
+                evenNumbersElement.innerHTML = '';
+                const sortedEvenNumbers = sortNumbers(evenNumbers);
+                sortedEvenNumbers.forEach(number => {
+                    const numberElement = document.createElement('span');
+                    numberElement.className = 'number-badge even-badge';
+                    numberElement.textContent = number;
+                    evenNumbersElement.appendChild(numberElement);
+                });
+            }
+        }
+
+        // Initialize the application when the DOM is loaded
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
 </html>
